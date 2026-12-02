@@ -111,7 +111,7 @@ def test_club_member_groups_cannot_be_edit_groups(album: Album):
         "name": album.name,
         "parent": album.pk,
         "date": localdate(),
-        "edit_groups": [club.members_group_id],
+        "edit_groups": [club.members_group_id, settings.SITH_GROUP_SUBSCRIBERS_ID],
     }
     form = AlbumEditForm(data=data)
     assert not form.is_valid()
@@ -121,7 +121,8 @@ def test_club_member_groups_cannot_be_edit_groups(album: Album):
             f"d'édition au groupe {club.members_group.name}. "
             "C'est un groupe de simples membres de club, "
             "ce qui signifie que n'importe qui pourrait devenir éditeur "
-            "simplement en rejoignant le club."
+            "simplement en rejoignant le club.",
+            "Cotisants : ce groupe ne peut pas recevoir le droit d'éditer un album.",
         ]
     }
 
