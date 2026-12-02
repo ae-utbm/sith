@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 11:02+0100\n"
+"POT-Creation-Date: 2026-12-02 13:40+0100\n"
 "PO-Revision-Date: 2016-07-18\n"
 "Last-Translator: Maréchal <thomas.girod@utbm.fr\n"
 "Language-Team: AE info <ae.info@utbm.fr>\n"
@@ -5391,6 +5391,31 @@ msgstr "Vous n'avez pas la permission de faire cela"
 #: sas/forms.py
 msgid "Upload images"
 msgstr "Envoyer les images"
+
+#: sas/forms.py
+#, python-format
+msgid ""
+"You cannot grant the edit rights to the %(groups)s group. It is a club "
+"simple member group, which means anyone could become an editor by merely "
+"joining the club."
+msgid_plural ""
+"You cannot grant the edit rights to the following groups : %(groups)s. They "
+"are club simple member groups, which means anyone could become an editor by "
+"merely joining one of the clubs."
+msgstr[0] ""
+"Vous ne pouvez pas accorder les droits d'édition au groupe %(groups)s. C'est "
+"un groupe de simples membres de club, ce qui signifie que n'importe qui "
+"pourrait devenir éditeur simplement en rejoignant le club."
+msgstr[1] ""
+"Vous ne pouvez pas accorder les droits d'édition aux groupes suivants : "
+"%(groups)s. Ce sont des groupes de simples membres de club, ce qui signifie "
+"que n'importe qui pourrait devenir éditeur simplement en rejoignant un des "
+"club."
+
+#: sas/forms.py
+#, python-format
+msgid "%(group)s : this group cannot get album edition rights."
+msgstr "%(group)s : ce groupe ne peut pas recevoir le droit d'éditer un album."
 
 #: sas/forms.py
 msgid "You already requested moderation for this picture."
