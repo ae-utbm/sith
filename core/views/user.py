@@ -33,7 +33,11 @@ from django.contrib import messages
 from django.contrib.auth import login, views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+)
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import DateField, F, QuerySet, Sum
@@ -591,7 +595,7 @@ class UserPreferencesView(UserTabsMixin, UseFragmentsMixin, CanEditMixin, Update
         return kwargs
 
 
-class UserUpdateGroupView(UserTabsMixin, CanEditPropMixin, UpdateView):
+class UserUpdateGroupView(PermissionRequiredMixin, UserTabsMixin, UpdateView):
     """Edit a user's groups."""
 
     model = User
@@ -600,6 +604,7 @@ class UserUpdateGroupView(UserTabsMixin, CanEditPropMixin, UpdateView):
     form_class = UserGroupsForm
     context_object_name = "profile"
     current_tab = "groups"
+    permission_required = "core.change_group"
 
 
 class UserToolsView(LoginRequiredMixin, UserTabsMixin, TemplateView):
