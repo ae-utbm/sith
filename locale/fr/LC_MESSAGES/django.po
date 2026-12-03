@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 11:02+0100\n"
+"POT-Creation-Date: 2026-12-03 08:59+0100\n"
 "PO-Revision-Date: 2016-07-18\n"
 "Last-Translator: Maréchal <thomas.girod@utbm.fr\n"
 "Language-Team: AE info <ae.info@utbm.fr>\n"
@@ -3840,6 +3840,18 @@ msgstr "Terminer"
 #: counter/templates/counter/refilling_list.jinja
 msgid "Refilling"
 msgstr "Rechargement"
+
+#: counter/templates/counter/counter_click.jinja
+msgid ""
+"You are able to refill AE accounts. However, it is forbidden to self-refill "
+"on a counter. To refill your account, please ask to another barman, or do it "
+"in the eboutic."
+msgstr ""
+"Vous avez le droit de recharger des comptes AE."
+"Cependant, le rechargement de son propre compte sur un comptoir"
+"est administrativement prohibé."
+"Pour recharger votre compte, veuillez demander à un autre"
+"barman ou passer par l'eboutic."
 
 #: counter/templates/counter/counter_click.jinja
 msgid ""
