@@ -190,6 +190,17 @@
             >
               {{ refilling_fragment }}
             </div>
+          {% elif customer in request.barmen %}
+            <div class="accordion-content">
+              <p class="alert alert-yellow">
+                {% trans trimmed %}
+                  You are able to refill AE accounts.
+                  However, it is forbidden to self-refill on a counter.
+                  To refill your account, please ask to another barman,
+                  or do it in the eboutic.
+                {% endtrans %}
+              </p>
+            </div>
           {% else %}
             <div class="accordion-content">
               <p class="alert alert-yellow">
