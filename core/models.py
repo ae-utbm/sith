@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Final, Self
 from uuid import uuid4
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.auth.models import AbstractUser, GroupManager, UserManager
 from django.contrib.auth.models import AnonymousUser as AuthAnonymousUser
 from django.contrib.auth.models import Group as AuthGroup
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -65,6 +65,19 @@ if TYPE_CHECKING:
     from club.models import Club
 
 
+class GroupQuerySet(models.QuerySet):
+    def manageable_by(self, user: User):
+        """Filter groups that are editable by this user in the sith UI."""
+        if user.has_perm("core.change_group"):
+            return self.filter(is_manually_manageable=True)
+        return self.filter(
+            is_manually_manageable=True, manageable_by__in=user.groups.all()
+        )
+
+
+class CustomGroupManager(GroupManager.from_queryset(GroupQuerySet)): ...
+
+
 class Group(AuthGroup):
     """Wrapper around django.auth.Group"""
 
@@ -74,6 +87,15 @@ class Group(AuthGroup):
         help_text=_("If False, this shouldn't be shown on group management pages"),
     )
     description = models.TextField(_("description"))
+    manageable_by = models.ManyToManyField(
+        "Group",
+        verbose_name=_("manageable by"),
+        help_text=_("Groups that are able to grant and remove this group."),
+        related_name="managed_groups",
+        blank=True,
+    )
+
+    objects = CustomGroupManager()
 
     def get_absolute_url(self) -> str:
         return reverse("core:group_list")
