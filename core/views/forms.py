@@ -388,7 +388,7 @@ class UserGroupsForm(forms.ModelForm):
         self.instance.groups.set(
             [
                 *self.cleaned_data["groups"],
-                *self.instance.groups.filter(is_manually_manageable=False),
+                *self.instance.groups.difference(self.fields["groups"].queryset),
             ]
         )
         return self.instance
