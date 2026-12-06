@@ -35,7 +35,6 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.mixins import (
     LoginRequiredMixin,
-    PermissionRequiredMixin,
     UserPassesTestMixin,
 )
 from django.contrib.messages.views import SuccessMessageMixin
@@ -62,7 +61,7 @@ from django.views.generic.edit import FormView, UpdateView
 from honeypot.decorators import check_honeypot
 
 from core.auth.mixins import CanEditMixin, CanEditPropMixin, CanViewMixin
-from core.models import Gift, Preferences, User
+from core.models import Gift, Group, Preferences, User
 from core.views.forms import (
     CGUApprovalForm,
     GiftForm,
@@ -300,7 +299,10 @@ class UserTabsMixin(TabedViewMixin):
                         "name": _("Timetable"),
                     }
                 )
-        if self.request.user.is_owner(user):
+        if (
+            user.has_perm("core.change_group")
+            or Group.objects.manageable_by(self.request.user).exists()
+        ):
             tab_list.append(
                 {
                     "url": reverse("core:user_groups", kwargs={"user_id": user.id}),
@@ -595,7 +597,7 @@ class UserPreferencesView(UserTabsMixin, UseFragmentsMixin, CanEditMixin, Update
         return kwargs
 
 
-class UserUpdateGroupView(PermissionRequiredMixin, UserTabsMixin, UpdateView):
+class UserUpdateGroupView(UserPassesTestMixin, UserTabsMixin, UpdateView):
     """Edit a user's groups."""
 
     model = User
@@ -604,7 +606,15 @@ class UserUpdateGroupView(PermissionRequiredMixin, UserTabsMixin, UpdateView):
     form_class = UserGroupsForm
     context_object_name = "profile"
     current_tab = "groups"
-    permission_required = "core.change_group"
+
+    def test_func(self) -> bool:
+        return self.request.user.is_authenticated and (
+            self.request.user.has_perm("core.change_group")
+            or Group.objects.manageable_by(self.request.user).exists()
+        )
+
+    def get_form_kwargs(self) -> dict[str, Any]:
+        return super().get_form_kwargs() | {"request_user": self.request.user}
 
 
 class UserToolsView(LoginRequiredMixin, UserTabsMixin, TemplateView):

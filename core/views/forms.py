@@ -366,7 +366,7 @@ class UserGroupsForm(forms.ModelForm):
     required_css_class = "required"
 
     groups = forms.ModelMultipleChoiceField(
-        queryset=Group.objects.filter(is_manually_manageable=True),
+        queryset=Group.objects.none(),
         widget=CheckboxSelectMultiple,
         label=_("Groups"),
         required=False,
@@ -376,6 +376,10 @@ class UserGroupsForm(forms.ModelForm):
         model = User
         fields = ["groups"]
 
+    def __init__(self, *args, request_user: User, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["groups"].queryset = Group.objects.manageable_by(request_user).all()
+
     def save(self, *args, **kwargs) -> User:
         # make the super method manage error without persisting in db
         super().save(commit=False)
@@ -384,7 +388,7 @@ class UserGroupsForm(forms.ModelForm):
         self.instance.groups.set(
             [
                 *self.cleaned_data["groups"],
-                *self.instance.groups.filter(is_manually_manageable=False),
+                *self.instance.groups.difference(self.fields["groups"].queryset),
             ]
         )
         return self.instance
