@@ -32,7 +32,7 @@ from model_bakery import baker
 from pytest_django.asserts import assertRedirects
 
 from core.baker_recipes import old_subscriber_user, subscriber_user
-from core.models import Notification, User
+from core.models import Group, Notification, User
 from pedagogy.models import UE, UEComment, UECommentReport
 
 
@@ -583,7 +583,7 @@ class TestUECommentDelete(TestCase):
         response = self.client.post(url)
         assertRedirects(response, reverse("core:login", query={"next": url}))
 
-        # Unsbscribed user
+        # Unsubscribed user
         for user in baker.make(User), subscriber_user.make():
             with self.subTest():
                 self.client.force_login(user)
@@ -643,7 +643,7 @@ class TestUECommentUpdate(TestCase):
         response = self.client.post(url, self.comment_edit)
         assertRedirects(response, reverse("core:login", query={"next": url}))
 
-        # Unsbscribed user
+        # Unsubscribed user
         self.client.force_login(baker.make(User))
         response = self.client.post(url, self.comment_edit)
         assert response.status_code == 403
@@ -888,26 +888,18 @@ class TestUECommentReportCreate(TestCase):
     Assert access rights and if you can create with it.
     """
 
-    def setUp(self):
-        self.krophil = User.objects.get(username="krophil")
-        self.tutu = User.objects.get(username="tutu")
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = subscriber_user.make(
+            groups=[Group.objects.get(id=settings.SITH_GROUP_PEDAGOGY_ADMIN_ID)]
+        )
+        cls.comment = baker.make(UEComment)
 
-        # Prepare a comment
-        comment_kwargs = create_ue_comment_template(self.krophil.id)
-        comment_kwargs["author"] = self.krophil
-        comment_kwargs["ue"] = UE.objects.get(id=comment_kwargs["ue"])
-        self.comment = UEComment(**comment_kwargs)
-        self.comment.save()
-
-    def create_report_test(self, username: str, *, success: bool):
-        self.client.login(username=username, password="plop")
+    def create_report_test(self, user: User, *, success: bool):
+        self.client.force_login(user)
         response = self.client.post(
             reverse("pedagogy:comment_report", kwargs={"comment_id": self.comment.id}),
-            {
-                "comment": self.comment.id,
-                "reporter": User.objects.get(username=username).id,
-                "reason": "C'est moche",
-            },
+            {"comment": self.comment.id, "reporter": user.id, "reason": "C'est moche"},
         )
         if success:
             assert response.status_code == 302
@@ -916,16 +908,16 @@ class TestUECommentReportCreate(TestCase):
         self.assertEqual(UECommentReport.objects.all().exists(), success)
 
     def test_create_report_root_success(self):
-        self.create_report_test("root", success=True)
+        self.create_report_test(baker.make(User, is_superuser=True), success=True)
 
     def test_create_report_pedagogy_admin_success(self):
-        self.create_report_test("tutu", success=True)
+        self.create_report_test(self.admin, success=True)
 
     def test_create_report_subscriber_success(self):
-        self.create_report_test("sli", success=True)
+        self.create_report_test(subscriber_user.make(), success=True)
 
     def test_create_report_unsubscribed_fail(self):
-        self.create_report_test("guy", success=False)
+        self.create_report_test(baker.make(User), success=False)
 
     def test_create_report_anonymous_fail(self):
         url = reverse("pedagogy:comment_report", kwargs={"comment_id": self.comment.id})
@@ -936,26 +928,26 @@ class TestUECommentReportCreate(TestCase):
         assert not UECommentReport.objects.all().exists()
 
     def test_notifications(self):
-        assert not self.tutu.notifications.filter(type="PEDAGOGY_MODERATION").exists()
+        assert not self.admin.notifications.filter(type="PEDAGOGY_MODERATION").exists()
         # Create a comment report
-        self.create_report_test("tutu", success=True)
+        self.create_report_test(self.admin, success=True)
 
         # Check that a notification has been created for pedagogy admins
-        assert self.tutu.notifications.filter(type="PEDAGOGY_MODERATION").exists()
+        assert self.admin.notifications.filter(type="PEDAGOGY_MODERATION").exists()
 
-        # Check that only pedagogy admins recieves this notification
+        # Check that only pedagogy admins receive this notification
         for notif in Notification.objects.filter(type="PEDAGOGY_MODERATION").all():
             assert notif.user.is_in_group(pk=settings.SITH_GROUP_PEDAGOGY_ADMIN_ID)
 
         # Check that notifications are not duplicated if not viewed
-        self.create_report_test("tutu", success=True)
-        assert self.tutu.notifications.filter(type="PEDAGOGY_MODERATION").count() == 1
+        self.create_report_test(self.admin, success=True)
+        assert self.admin.notifications.filter(type="PEDAGOGY_MODERATION").count() == 1
 
         # Check that a new notification is created when the old one has been viewed
-        notif = self.tutu.notifications.filter(type="PEDAGOGY_MODERATION").first()
+        notif = self.admin.notifications.filter(type="PEDAGOGY_MODERATION").first()
         notif.viewed = True
         notif.save()
 
-        self.create_report_test("tutu", success=True)
+        self.create_report_test(self.admin, success=True)
 
-        assert self.tutu.notifications.filter(type="PEDAGOGY_MODERATION").count() == 2
+        assert self.admin.notifications.filter(type="PEDAGOGY_MODERATION").count() == 2

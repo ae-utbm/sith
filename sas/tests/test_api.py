@@ -286,9 +286,9 @@ def test_upload_picture(client: Client):
     assert picture is not None
     assert picture.name == "img.png"
     assert picture.owner == user
-    assert picture.file.name == "SAS/test album/img.png"
-    assert picture.compressed.name == ".compressed/SAS/test album/img.webp"
-    assert picture.thumbnail.name == ".thumbnails/SAS/test album/img.webp"
+    assert picture.file.name == f"SAS/{album.name}/img.png"
+    assert picture.compressed.name == f".compressed/SAS/{album.name}/img.webp"
+    assert picture.thumbnail.name == f".thumbnails/SAS/{album.name}/img.webp"
 
 
 @pytest.mark.django_db
