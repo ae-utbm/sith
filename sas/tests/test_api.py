@@ -1,5 +1,6 @@
 import pytest
 from django.conf import settings
+from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
@@ -11,7 +12,7 @@ from model_bakery.recipe import Recipe
 from core.baker_recipes import old_subscriber_user, subscriber_user
 from core.models import Group, SithFile, User
 from core.utils import RED_PIXEL_PNG
-from sas.baker_recipes import picture_recipe
+from sas.baker_recipes import album_recipe, picture_recipe
 from sas.models import Album, PeoplePictureRelation, Picture, PictureModerationRequest
 
 
@@ -271,8 +272,7 @@ class TestAlbumSearch(TestSas):
 
 @pytest.mark.django_db
 def test_upload_picture(client: Client):
-    sas = SithFile.objects.get(pk=settings.SITH_SAS_ROOT_DIR_ID)
-    album = baker.make(Album, is_in_sas=True, parent=sas, name="test album")
+    album = album_recipe.make()
     user = baker.make(User, is_superuser=True)
     client.force_login(user)
     img = SimpleUploadedFile(
@@ -286,15 +286,47 @@ def test_upload_picture(client: Client):
     assert picture is not None
     assert picture.name == "img.png"
     assert picture.owner == user
-    assert picture.file.name == "SAS/test album/img.png"
-    assert picture.compressed.name == ".compressed/SAS/test album/img.webp"
-    assert picture.thumbnail.name == ".thumbnails/SAS/test album/img.webp"
+    assert picture.file.name == f"SAS/{album.name}/img.png"
+    assert picture.compressed.name == f".compressed/SAS/{album.name}/img.webp"
+    assert picture.thumbnail.name == f".thumbnails/SAS/{album.name}/img.webp"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("user_factory", "expected_code"),
+    [
+        (lambda _: subscriber_user.make(), 403),
+        (
+            lambda _: baker.make(
+                User, user_permissions=[Permission.objects.get(codename="add_picture")]
+            ),
+            200,
+        ),
+        (
+            # user that is in an edit group of the album
+            lambda album: baker.make(
+                User, groups=[baker.make(Group, editable_files=[album])]
+            ),
+            200,
+        ),
+    ],
+)
+def test_upload_picture_access(client: Client, user_factory, expected_code):
+    album = album_recipe.make()
+    user = user_factory(album)
+    client.force_login(user)
+    img = SimpleUploadedFile(
+        name="img.png", content=RED_PIXEL_PNG, content_type="image/png"
+    )
+    res = client.post(
+        reverse("api:upload_picture"), {"album_id": album.id, "picture": img}
+    )
+    assert res.status_code == expected_code
 
 
 @pytest.mark.django_db
 def test_upload_invalid_picture(client: Client):
-    sas = SithFile.objects.get(pk=settings.SITH_SAS_ROOT_DIR_ID)
-    album = baker.make(Album, is_in_sas=True, parent=sas, name="test album")
+    album = album_recipe.make()
     user = baker.make(User, is_superuser=True)
     client.force_login(user)
     file = SimpleUploadedFile(

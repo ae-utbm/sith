@@ -2,6 +2,7 @@ from typing import Literal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from ninja import Body, File, Query
 from ninja.security import SessionAuth
@@ -14,7 +15,6 @@ from pydantic import NonNegativeInt
 from api.auth import ApiKeyAuth
 from api.permissions import (
     CanAccessLookup,
-    CanEdit,
     CanView,
     IsInGroup,
     IsRoot,
@@ -102,7 +102,6 @@ class PicturesController(ControllerBase):
 
     @route.post(
         "",
-        permissions=[CanEdit],
         response={
             200: None,
             409: dict[Literal["detail"], dict[str, list[str]]],
@@ -111,8 +110,10 @@ class PicturesController(ControllerBase):
         url_name="upload_picture",
     )
     def upload_picture(self, album_id: Body[int], picture: File[UploadedImage]):
-        album = self.get_object_or_exception(Album, pk=album_id)
+        album = get_object_or_404(Album, pk=album_id)
         user = self.context.request.user
+        if not user.has_perm("sas.add_picture") and not user.can_edit(album):
+            raise PermissionDenied
         self_moderate = user.has_perm("sas.moderate_sasfile")
         new = Picture(
             parent=album,
