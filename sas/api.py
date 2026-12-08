@@ -127,11 +127,9 @@ class PicturesController(ControllerBase):
 
         size_limit = settings.SITH_SAS_MAX_SIZE * 1024 * 1024
         if new.file.size > size_limit:
-            message = _(f"File too heave, maximum size is")
+            message = _("File too heave, maximum size is")
             str_taille = f" {settings.SITH_SAS_MAX_SIZE} Mo"
-            e = ValidationError(
-                {"original_file": message+str_taille}
-            )
+            e = ValidationError({"original_file": message + str_taille})
             return self.create_response({"detail": dict(e)}, status_code=409)
 
         if self_moderate:
