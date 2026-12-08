@@ -3,6 +3,7 @@ from typing import Literal
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from ninja import Body, File, Query
 from ninja.security import SessionAuth
 from ninja_extra import ControllerBase, api_controller, paginate, route
@@ -123,6 +124,16 @@ class PicturesController(ControllerBase):
             is_folder=False,
             mime_type=picture.content_type,
         )
+
+        size_limit = settings.SITH_SAS_MAX_SIZE * 1024 * 1024
+        if new.file.size > size_limit:
+            message = _(f"File too heave, maximum size is")
+            str_taille = f" {settings.SITH_SAS_MAX_SIZE} Mo"
+            e = ValidationError(
+                {"original_file": message+str_taille}
+            )
+            return self.create_response({"detail": dict(e)}, status_code=409)
+
         if self_moderate:
             new.moderator = user
         try:
