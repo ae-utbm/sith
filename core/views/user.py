@@ -35,6 +35,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.mixins import (
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
 )
 from django.contrib.messages.views import SuccessMessageMixin
@@ -47,6 +48,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
+from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.generic import (
@@ -348,9 +350,7 @@ class UserView(UserTabsMixin, CanViewMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         kwargs = super().get_context_data(**kwargs)
-        kwargs["gift_form"] = GiftForm(
-            user_id=self.object.id, initial={"user": self.object}
-        )
+        kwargs["gift_form"] = GiftForm(user=self.object)
         return kwargs
 
 
@@ -727,26 +727,20 @@ class UserAccountDetailView(UserAccountBase, YearMixin, MonthMixin):
         return kwargs
 
 
-class GiftCreateView(CreateView):
+class GiftCreateView(PermissionRequiredMixin, CreateView):
     form_class = GiftForm
     template_name = "core/create.jinja"
+    permission_required = "core.add_gift"
 
-    def dispatch(self, request, *args, **kwargs):
-        if not (request.user.is_board_member or request.user.is_root):
-            raise PermissionDenied
-        self.user = get_object_or_404(User, pk=kwargs["user_id"])
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_initial(self):
-        return {"user": self.user}
+    @cached_property
+    def user(self):
+        return get_object_or_404(User, pk=self.kwargs["user_id"])
 
     def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user_id"] = self.user.id
-        return kwargs
+        return super().get_form_kwargs() | {"user": self.user}
 
     def get_success_url(self):
-        return reverse_lazy("core:user_profile", kwargs={"user_id": self.user.id})
+        return reverse("core:user_profile", kwargs={"user_id": self.user.id})
 
 
 class GiftDeleteView(CanEditPropMixin, DeleteView):
