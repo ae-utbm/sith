@@ -118,7 +118,7 @@ Par exemple :
 
 === "SQL généré"
 
-    ```sql
+    ```postgresql
     SELECT "auth_group"."id",
            "auth_group"."name",
            "core_group"."group_ptr_id",
@@ -144,6 +144,7 @@ Un groupe est constitué des informations suivantes :
 - son nom : `name`
 - sa description : `description` (optionnelle)
 - si on autorise sa gestion par les utilisateurs du site : `is_manually_manageable`
+- les groupes qui peuvent gérer ce groupe : `manageable_by`
 
 Si un groupe est gérable manuellement, alors les administrateurs du site
 auront le droit d'assigner des utilisateurs à ce groupe depuis l'interface dédiée.
@@ -203,8 +204,11 @@ En plus de ces groupes, on peut noter :
 
 ### Groupes de club
 
+#### Groupe des membres et group du bureau
+
 Chaque club est associé à deux groupes :
 le groupe des membres et le groupe du bureau.
+Le nom de ces groupes est en général `<club> - Membres` et `<club> - Bureau`.
 
 Lorsqu'un utilisateur rejoint un club, il est automatiquement
 ajouté au groupe des membres.
@@ -215,6 +219,49 @@ Lorsqu'un utilisateur quitte le club, il est automatiquement
 retiré des groupes liés au club.
 S'il quitte le bureau, mais reste dans le club, 
 il est retiré du groupe du bureau, mais reste dans le groupe des membres.
+
+#### Groupes liés
+
+En plus de ces deux groupes qui sont automatiquement attribués, 
+un rôle de club en particulier peut être lié à un ou plusieurs groupes.
+
+Lorsqu'un utilisateur rejoint le club avec ce rôle précis,
+il reçoit automatiquement le groupe.
+Quand il quitte le club, le groupe lui est retiré.
+
+Par exemple, le rôle de respo com de l'AE est lié au groupe
+respo com et au groupe respo SAS.
+Quand un utilisateur rejoint l'AE en tant que respo
+com, il reçoit automatiquement ces deux groupes.
+
+```mermaid
+---
+title: Les groupes liés aux clubs
+---
+erDiagram
+    Group {
+        int id PK
+        string name
+        string description
+    }
+
+    Club {
+        int id PK
+        int members_group_id FK
+        int board_group_id FK
+    }
+        
+    ClubRole {
+        int id PK
+        int club_id FK
+        string name
+    }
+
+    Club ||--|| Group : "members_group"
+    Club ||--|| Group : "board_group"
+    Club ||--o{ ClubRole : "rôle de club"
+    ClubRole }o--o{ Group : "groupes liés au rôle"
+```
 
 ### Groupes de ban
 
@@ -228,6 +275,31 @@ Les groupes de ban existants sont les suivants :
 - `Banned from buying alcohol` : les utilisateurs interdits de vente d'alcool (non mineurs)
 - `Banned from counters` : les utilisateurs interdits d'utilisation des comptoirs
 - `Banned to subscribe` : les utilisateurs interdits de cotisation
+- `Responsability ban` : les utilisateurs interdits d'être au bureau d'un club
+
+## Groupes gérant d'autres groupes
+
+Un groupe peut recevoir la permission de gérer 
+certains autres groupes spécifiques.
+Les utilisateurs possédant un groupe gérant d'autres groupes,
+peuvent attribuer et retirer les groupes concernés.
+
+Par exemple, si le groupe Respo com peut gérer le groupe
+Respo SAS, alors les respos peuvent donner ou retirer
+à n'importe quel moment le groupe respo SAS à d'autres
+utilisateurs ou à eux-mêmes.
+
+```mermaid
+---
+title: Autorisation pour l'attribution manuelle d'un groupe
+---
+flowchart TD
+    S(["opération : ajouter un utilisateur au groupe G"]) --> A{"L'opérateur<br/>est admin ?"}
+    A -->|"Oui"| OK1["Ok<br/>(n'importe quel groupe)"]
+    A -->|"Non"| B{"L'opérateur appartient à un groupe<br/>présent dans G.manageable_by ?"}
+    B -->|"Oui"| OK2["Ok<br/>(pour G uniquement)"]
+    B -->|"Non"| KO["Refusé"]
+```
 
 ## Groupes liés à une permission
 
