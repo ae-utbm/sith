@@ -7,12 +7,12 @@ repo_url: https://github.com/ae-utbm/sith
 site_url: https://ae-utbm.github.io/sith
 
 theme:
+  variant: classic
   features:
     - navigation.footer
     - content.code.annotate
     - content.code.copy
     - content.tabs.link
-  name: material
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -51,6 +51,8 @@ plugins:
       opening_tag: "{!"
       closing_tag: "!}"
   - search
+  - minify:
+      minify_html: true
 nav:
   - Accueil: index.md
   - Explications:
