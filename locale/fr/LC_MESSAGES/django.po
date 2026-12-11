@@ -5393,7 +5393,7 @@ msgid "No active ban."
 msgstr "Pas de ban actif"
 
 #: sas/api.py
-msgid "File too heave, maximum size is"
+msgid "File too heavy, maximum size is"
 msgstr "Fichier trop lourd, la taille maximum est de"
 
 #: sas/forms.py
