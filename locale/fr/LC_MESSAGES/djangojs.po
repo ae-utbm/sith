@@ -271,6 +271,10 @@ msgstr "Panier expiré"
 msgid "pictures.%(extension)s"
 msgstr "photos.%(extension)s"
 
+#: sas/static/bundled/sas/album-index.ts
+msgid "File too heavy"
+msgstr "Fichier trop lourd"
+
 #: sas/static/bundled/sas/viewer-index.ts
 msgid "Couldn't moderate picture"
 msgstr "Il n'a pas été possible de modérer l'image"
