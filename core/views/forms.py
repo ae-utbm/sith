@@ -378,7 +378,9 @@ class UserGroupsForm(forms.ModelForm):
 
     def __init__(self, *args, request_user: User, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["groups"].queryset = Group.objects.manageable_by(request_user).all()
+        self.fields["groups"].queryset = (
+            Group.objects.manageable_by(request_user).distinct().all()
+        )
 
     def save(self, *args, **kwargs) -> User:
         # make the super method manage error without persisting in db
