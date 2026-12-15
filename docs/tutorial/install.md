@@ -26,10 +26,10 @@ OS ni de mettre un dual boot sur votre ordinateur : `WSL`.
 # dans un shell Windows
 wsl --install
 
-# afficher la liste des distribution disponible avec WSL
+# afficher la liste des distribution disponibles avec WSL
 wsl -l -o
 
-# installer WSL avec une distro (ubuntu conseillé)
+# installer WSL avec une distro (debian-based conseillé)
 wsl --install -d <nom_distro>
 ```
 
