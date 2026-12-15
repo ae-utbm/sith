@@ -32,7 +32,7 @@ class PictureWithIdentifications implements PictureSchema {
   compressedUrl: string = "";
   thumbUrl: string = "";
   fullSizeUrl: string = "";
-  moderationRequests: ModerationRequestSchema[] = [];
+  moderationRequests: ModerationRequestSchema[] | null = null;
   owner: UserProfileSchema;
   // biome-ignore-start lint/style/useNamingConvention: PictureSchema has CamelCase properties
   sas_url: string;
@@ -116,7 +116,7 @@ class PictureWithIdentifications implements PictureSchema {
     if (this.moderationLoading) {
       return; // The moderation requests are already being fetched.
     }
-    if (this.moderationRequests && !options?.forceReload) {
+    if (this.moderationRequests !== null && !options?.forceReload) {
       // The moderation requests are already fetched
       // and the user does not want to force the reload
       return;
