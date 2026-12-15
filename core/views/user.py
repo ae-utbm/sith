@@ -302,7 +302,7 @@ class UserTabsMixin(TabedViewMixin):
                     }
                 )
         if (
-            user.has_perm("core.change_group")
+            self.request.user.has_perm("core.change_group")
             or Group.objects.manageable_by(self.request.user).exists()
         ):
             tab_list.append(

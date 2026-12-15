@@ -46,10 +46,10 @@ function showMore(element: HTMLElement) {
   const setText = () => {
     if (opened) {
       element.innerHTML = fullContent;
-      actionLink.innerText = gettext("Show less");
+      actionLink.textContent = gettext("Show less");
     } else {
       element.innerHTML = clippedContent;
-      actionLink.innerText = gettext("Show more");
+      actionLink.textContent = gettext("Show more");
     }
     element.appendChild(document.createElement("br"));
     element.appendChild(actionLink);
