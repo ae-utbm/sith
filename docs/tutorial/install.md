@@ -260,7 +260,7 @@ chacune de ses modifications,
 inutile de relancer le serveur à chaque fois.
 
 ```bash
-uv run mkdocs serve
+uv run zensical serve
 ```
 
 ## Lancer les tests

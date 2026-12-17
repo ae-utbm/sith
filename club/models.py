@@ -379,7 +379,7 @@ class MembershipQuerySet(models.QuerySet):
         are included, even if there are no more members.
 
         If you want to get the users who are currently in the board,
-        mind combining this with the [MembershipQuerySet.ongoing][]
+        mind combining this with the [MembershipQuerySet.ongoing][club.models.MembershipQuerySet.ongoing]
         queryset method
         """
         return self.filter(role__is_board=True)
