@@ -119,6 +119,8 @@ document.addEventListener("alpine:init", () => {
           msg = (res.error as PicturesUploadPictureErrors[422]).detail
             .map((err: Record<"ctx", Record<"error", string>>) => err.ctx.error)
             .join(" ; ");
+        } else if (res.response.status === 413 || res.response.status === 419) {
+          msg = gettext("File too heavy");
         } else {
           msg = Object.values(res.error.detail).join(" ; ");
         }
