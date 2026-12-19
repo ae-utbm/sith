@@ -1,21 +1,25 @@
-name: deploy_docs
+name: Documentation
 on:
   push:
     branches:
       - taiste
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 jobs:
   deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_project
-      - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV
-      - uses: actions/cache@v5
+      - run: uv run zensical build --clean
+      - uses: actions/upload-pages-artifact@v5
         with:
-          key: mkdocs-material-${{ env.cache_id }}
-          path: .cache
-          restore-keys: |
-            mkdocs-material-
-      - run: uv run mkdocs gh-deploy --force
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deployment
