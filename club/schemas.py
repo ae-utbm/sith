@@ -41,10 +41,28 @@ class ClubProfileSchema(ModelSchema):
         return obj.get_absolute_url()
 
 
+class ClubRoleFilterSchema(FilterSchema):
+    search: Annotated[
+        NonEmptyStr | None, FilterLookup(["name__icontains", "club__name__icontains"])
+    ] = None
+    club: Annotated[set[int] | None, FilterLookup("club__in")] = None
+    is_active: bool | None = True
+    is_board: bool | None = None
+    is_presidency: bool | None = None
+
+
+class SimpleClubRoleSchema(ModelSchema):
+    class Meta:
+        model = ClubRole
+        fields = ["id", "name", "is_presidency", "is_board"]
+
+
 class ClubRoleSchema(ModelSchema):
     class Meta:
         model = ClubRole
         fields = ["id", "name", "is_presidency", "is_board"]
+
+    club: SimpleClubSchema
 
 
 class ClubMemberSchema(ModelSchema):
@@ -55,7 +73,7 @@ class ClubMemberSchema(ModelSchema):
         fields = ["start_date", "end_date", "description"]
 
     user: SimpleUserSchema
-    role: ClubRoleSchema
+    role: SimpleClubRoleSchema
 
 
 class ClubSchema(ModelSchema):
@@ -79,7 +97,7 @@ class UserMembershipSchema(ModelSchema):
         fields = ["id", "start_date", "description"]
 
     club: SimpleClubSchema
-    role: ClubRoleSchema
+    role: SimpleClubRoleSchema
     user: SimpleUserSchema
 
 

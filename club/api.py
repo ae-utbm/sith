@@ -7,8 +7,10 @@ from ninja_extra.schemas import PaginatedResponseSchema
 
 from api.auth import ApiKeyAuth
 from api.permissions import CanView, HasPerm
-from club.models import Club, Membership
+from club.models import Club, ClubRole, Membership
 from club.schemas import (
+    ClubRoleFilterSchema,
+    ClubRoleSchema,
     ClubSchema,
     ClubSearchFilterSchema,
     MembershipFilterSchema,
@@ -65,7 +67,7 @@ class UserClubController(ControllerBase):
         )
 
 
-@api_controller("/clubs/members/")
+@api_controller("/club/member/")
 class ClubMembershipController(ControllerBase):
     @route.get(
         "/new",
@@ -103,3 +105,18 @@ class ClubMembershipController(ControllerBase):
             memberships = memberships.filter(club_id__in=filters.clubs_id)
 
         return memberships.order_by("start_date")
+
+
+@api_controller("/club/role/", urls_namespace="club_roles")
+class ClubRoleController(ControllerBase):
+    @route.get(
+        "",
+        response=PaginatedResponseSchema[ClubRoleSchema],
+        auth=[ApiKeyAuth(), SessionAuth()],
+        permissions=[HasPerm("club.view_clubrole")],
+        url_name="search",
+    )
+    @paginate(PageNumberPaginationExtra, page_size=20)
+    def fetch_club_roles(self, filters: Query[ClubRoleFilterSchema]):
+        """Fetch club roles corresponding to filters."""
+        return filters.filter(ClubRole.objects.order_by("club__name", "order"))
