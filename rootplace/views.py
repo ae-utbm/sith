@@ -32,7 +32,6 @@ from django.views.generic import DeleteView, ListView
 from django.views.generic.edit import CreateView, FormView
 
 from core.models import OperationLog, SithFile, User, UserBan
-from core.views import CanEditPropMixin
 from counter.models import Customer
 from forum.models import ForumMessageMeta
 from rootplace.forms import BanForm, MergeForm, SelectUserForm
@@ -173,7 +172,7 @@ class MergeUsersView(FormView):
         return self.final_user.get_absolute_url()
 
 
-class DeleteAllForumUserMessagesView(FormView):
+class DeleteAllForumUserMessagesView(PermissionRequiredMixin, FormView):
     """Delete all forum messages from an user.
 
     Messages are soft deleted and are still visible from admins
@@ -182,11 +181,7 @@ class DeleteAllForumUserMessagesView(FormView):
 
     template_name = "rootplace/delete_user_messages.jinja"
     form_class = SelectUserForm
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_root:
-            raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
+    permission_required = "forum.delete_forummessage"
 
     def form_valid(self, form):
         self.user = form.cleaned_data["user"]
@@ -197,13 +192,14 @@ class DeleteAllForumUserMessagesView(FormView):
         return reverse("core:user_profile", kwargs={"user_id": self.user.id})
 
 
-class OperationLogListView(ListView, CanEditPropMixin):
+class OperationLogListView(PermissionRequiredMixin, ListView):
     """List all logs."""
 
     model = OperationLog
     template_name = "rootplace/logs.jinja"
     ordering = ["-date"]
     paginate_by = 100
+    permission_required = "core.view_operationlog"
 
 
 class BanView(PermissionRequiredMixin, ListView):
