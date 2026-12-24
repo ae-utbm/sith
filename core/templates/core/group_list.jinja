@@ -6,13 +6,23 @@
 
 {% block content %}
   <h3>{% trans %}Group list{% endtrans %}</h3>
-  <p><a href="{{ url('core:group_new') }}">{% trans %}New group{% endtrans %}</a></p>
+  {% if user.is_superuser %}
+    <a href="{{ url('core:group_new') }}" class="btn btn-blue">
+      <i class="fa fa-plus"></i>{% trans %}New group{% endtrans %}
+    </a>
+    <a href="{{ url("rootplace:groups") }}" class="btn btn-blue">
+      <i class="fa fa-arrow-up-right-from-square"></i>
+      {% trans %}Manage groups permissions{% endtrans %}
+    </a>
+  {% endif %}
   <table>
     <thead>
       <tr>
         <td>{% trans %}ID{% endtrans %}</td>
         <td>{% trans %}Group{% endtrans %}</td>
         <td>{% trans %}Description{% endtrans %}</td>
+        <td></td>
+        <td></td>
       </tr>
     </thead>
     <tbody>

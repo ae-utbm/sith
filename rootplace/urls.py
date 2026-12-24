@@ -25,6 +25,7 @@
 from django.urls import path
 
 from rootplace.views import (
+    AdminGroupView,
     BanCreateView,
     BanDeleteView,
     BanView,
@@ -44,4 +45,5 @@ urlpatterns = [
     path("ban/", BanView.as_view(), name="ban_list"),
     path("ban/new", BanCreateView.as_view(), name="ban_create"),
     path("ban/<int:ban_id>/remove/", BanDeleteView.as_view(), name="ban_remove"),
+    path("group/", AdminGroupView.as_view(), name="groups"),
 ]
