@@ -324,6 +324,7 @@ class User(AbstractUser):
         abstract = False
         permissions = [
             ("view_hidden_user", "Can view hidden users"),
+            ("merge_user", "Can merge users"),
         ]
 
     def __str__(self):
@@ -1574,7 +1575,4 @@ class OperationLog(models.Model):
     )
 
     def __str__(self):
-        return "%s - %s - %s" % (self.operation_type, self.label, self.operator)
-
-    def is_owned_by(self, user):
-        return user.is_root
+        return f"{self.operation_type} - {self.label} - {self.operator}"
