@@ -5392,6 +5392,10 @@ msgstr "Retirer le ban"
 msgid "No active ban."
 msgstr "Pas de ban actif"
 
+#: sas/api.py
+msgid "File too heavy, maximum size is"
+msgstr "Fichier trop lourd, la taille maximum est de"
+
 #: sas/forms.py
 msgid "Add a new album"
 msgstr "Ajouter un nouvel album"
