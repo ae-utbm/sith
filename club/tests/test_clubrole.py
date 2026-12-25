@@ -1,3 +1,4 @@
+from operator import attrgetter
 from typing import TYPE_CHECKING
 
 import pytest
@@ -12,6 +13,7 @@ from pytest_django.asserts import assertRedirects
 
 from club.forms import ClubRoleFormSet
 from club.models import Club, ClubRole, Membership
+from club.schemas import ClubRoleSchema
 from core.baker_recipes import subscriber_user
 from core.models import AnonymousUser, User
 
@@ -293,3 +295,27 @@ class TestClubRoleUpdate(TestCase):
         self.roles[0].refresh_from_db()
         with translation.override("en"):
             assert self.roles[0].name == name_en
+
+
+@pytest.mark.django_db
+def test_fetch_club_roles(client: Client):
+    clubs = [make_club(), make_club()]
+    client.force_login(
+        baker.make(
+            User, user_permissions=[Permission.objects.get(codename="view_clubrole")]
+        )
+    )
+    res = client.get(
+        reverse("api:club_roles:search", query={"club": [clubs[0].id, clubs[1].id]})
+    )
+    assert res.status_code == 200
+    assert res.json() == {
+        "count": 6,
+        "next": None,
+        "previous": None,
+        "results": [
+            ClubRoleSchema.model_validate(role).model_dump()
+            for club in sorted(clubs, key=attrgetter("name"))
+            for role in club.roles.all()
+        ],
+    }

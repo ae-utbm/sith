@@ -1,7 +1,7 @@
 from pydantic import TypeAdapter
 
-from club.models import Club
-from club.schemas import SimpleClubSchema
+from club.models import Club, ClubRole
+from club.schemas import ClubRoleSchema, SimpleClubSchema
 from core.views.widgets.ajax_select import (
     AutoCompleteSelect,
     AutoCompleteSelectMultiple,
@@ -23,4 +23,18 @@ class AutoCompleteSelectMultipleClub(AutoCompleteSelectMultiple):
     model = Club
     adapter = TypeAdapter(list[SimpleClubSchema])
 
+    js = _js
+
+
+class AutoCompleteSelectClubRole(AutoCompleteSelect):
+    component_name = "club-role-ajax-select"
+    model = ClubRole
+    adapter = TypeAdapter(list[ClubRoleSchema])
+    js = _js
+
+
+class AutoCompleteSelectMultipleClubRole(AutoCompleteSelectMultiple):
+    component_name = "club-role-ajax-select"
+    model = ClubRole
+    adapter = TypeAdapter(list[ClubRoleSchema])
     js = _js

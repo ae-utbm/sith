@@ -22,19 +22,30 @@
 #
 #
 import logging
+from typing import TYPE_CHECKING
 
-from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.contrib import messages
+from django.contrib.auth.mixins import PermissionRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.timezone import localdate
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DeleteView, ListView
 from django.views.generic.edit import CreateView, FormView
 
 from core.models import OperationLog, SithFile, User, UserBan
 from counter.models import Customer
 from forum.models import ForumMessageMeta
-from rootplace.forms import BanForm, MergeForm, SelectUserForm
+from rootplace.forms import (
+    BanForm,
+    GroupPermissionsFormSet,
+    MergeForm,
+    SelectUserForm,
+)
+
+if TYPE_CHECKING:
+    from django.http import HttpResponse
 
 
 def __merge_subscriptions(u1: User, u2: User):
@@ -236,3 +247,23 @@ class BanDeleteView(PermissionRequiredMixin, DeleteView):
     model = UserBan
     template_name = "core/delete_confirm.jinja"
     success_url = reverse_lazy("rootplace:ban_list")
+
+
+class AdminGroupView(UserPassesTestMixin, FormView):
+    form_class = GroupPermissionsFormSet
+    template_name = "rootplace/groups.jinja"
+
+    def test_func(self):
+        return self.request.user.is_superuser
+
+    def form_valid(self, form: GroupPermissionsFormSet) -> HttpResponse:
+        form.save()
+        messages.success(
+            self.request,
+            _("Groups edited : %(groups)s")
+            % {"groups": ", ".join(obj.name for obj, _data in form.changed_objects)},
+        )
+        return super().form_valid(form)
+
+    def get_success_url(self) -> str:
+        return self.request.path

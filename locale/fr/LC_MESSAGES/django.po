@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:59+0100\n"
+"POT-Creation-Date: 2026-12-24 16:42+0100\n"
 "PO-Revision-Date: 2016-07-18\n"
 "Last-Translator: Maréchal <thomas.girod@utbm.fr\n"
 "Language-Team: AE info <ae.info@utbm.fr>\n"
@@ -1589,6 +1589,14 @@ msgstr ""
 "Si faux, ceci ne devrait pas être montré sur les pages de gestion des groupes"
 
 #: core/models.py
+msgid "manageable by"
+msgstr "gérable par"
+
+#: core/models.py
+msgid "Groups that are able to grant and remove this group."
+msgstr "Les groupes qui peuvent donner et retirer ce groupe."
+
+#: core/models.py
 #, python-format
 msgid "%(value)s is not a valid promo (between 0 and %(end)s)"
 msgstr "%(value)s n'est pas une promo valide (doit être entre 0 et %(end)s)"
@@ -2355,6 +2363,10 @@ msgstr "Liste des groupes"
 #: core/templates/core/group_list.jinja
 msgid "New group"
 msgstr "Nouveau groupe"
+
+#: core/templates/core/group_list.jinja
+msgid "Manage groups permissions"
+msgstr "Gérer les permissions de groupe"
 
 #: core/templates/core/group_list.jinja
 msgid "ID"
@@ -3847,11 +3859,10 @@ msgid ""
 "on a counter. To refill your account, please ask to another barman, or do it "
 "in the eboutic."
 msgstr ""
-"Vous avez le droit de recharger des comptes AE."
-"Cependant, le rechargement de son propre compte sur un comptoir"
-"est administrativement prohibé."
-"Pour recharger votre compte, veuillez demander à un autre"
-"barman ou passer par l'eboutic."
+"Vous avez le droit de recharger des comptes AE.Cependant, le rechargement de "
+"son propre compte sur un comptoir est administrativement prohibé. Pour "
+"recharger votre compte, veuillez demander à un autre barman ou passer par "
+"l'eboutic."
 
 #: counter/templates/counter/counter_click.jinja
 msgid ""
@@ -5339,6 +5350,16 @@ msgstr "Vous ne pouvez pas fusionner deux utilisateurs identiques."
 msgid "User to be selected"
 msgstr "Utilisateur à sélectionner"
 
+#: rootplace/forms.py
+msgid "Linked club roles"
+msgstr "Rôles de club liés"
+
+#: rootplace/forms.py
+msgid ""
+"When a user get one of those roles in a club, this group will be given to him"
+msgstr ""
+"Quand un utilisateur reçoit un de ces rôles dans un club, ce groupe lui sera automatiquement attribué."
+
 #: rootplace/templates/rootplace/delete_user_messages.jinja
 msgid "Delete all forum messages from an user"
 msgstr "Supprimer tous les messages forum d'un utilisateur"
@@ -5355,6 +5376,28 @@ msgstr ""
 "Si vous avez des soucis en utilisant cet utilitaire (connexion expirée, "
 "erreur 500), essayez en utilisant l'utilitaire en ligne de commande. "
 "Utilisez ./manage.py delete_user_messages ID."
+
+#: rootplace/templates/rootplace/groups.jinja
+msgid "Groups permissions management"
+msgstr "Gestion des permissions des groupes"
+
+#: rootplace/templates/rootplace/groups.jinja
+msgid ""
+"Only groups having explicit permissions are displayed on this page. If you "
+"want to give a permission to a group that have none yet, you must do it "
+"through the admin interface."
+msgstr ""
+"Seuls les groupes ayant des permissions explicites sont affichés sur cette page. "
+"Si vous voulez ajouter une permission à un groupe qui n'en a pas encore, "
+"vous devez le faire depuis l'interface admin."
+
+#: rootplace/templates/rootplace/groups.jinja
+msgid ""
+"The root group is voluntarily excluded from this page, because it needlessly "
+"clutters it (and it shouldn't be given to anyone, anyway)"
+msgstr ""
+"Le groupe root est volontairement exclu de cette page, car il encombre "
+"inutilement (et il ne doit être attribué à personne, de toute manière)"
 
 #: rootplace/templates/rootplace/logs.jinja
 msgid "Operation type"
@@ -5391,6 +5434,11 @@ msgstr "Retirer le ban"
 #: rootplace/templates/rootplace/userban.jinja
 msgid "No active ban."
 msgstr "Pas de ban actif"
+
+#: rootplace/views.py
+#, python-format
+msgid "Groups edited : %(groups)s"
+msgstr "Groupes édités : %(groups)s"
 
 #: sas/forms.py
 msgid "Add a new album"
