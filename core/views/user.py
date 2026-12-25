@@ -33,7 +33,11 @@ from django.contrib import messages
 from django.contrib.auth import login, views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+)
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import DateField, F, QuerySet, Sum
@@ -44,6 +48,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
+from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.generic import (
@@ -58,7 +63,7 @@ from django.views.generic.edit import FormView, UpdateView
 from honeypot.decorators import check_honeypot
 
 from core.auth.mixins import CanEditMixin, CanEditPropMixin, CanViewMixin
-from core.models import Gift, Preferences, User
+from core.models import Gift, Group, Preferences, User
 from core.views.forms import (
     CGUApprovalForm,
     GiftForm,
@@ -296,7 +301,10 @@ class UserTabsMixin(TabedViewMixin):
                         "name": _("Timetable"),
                     }
                 )
-        if self.request.user.is_owner(user):
+        if (
+            self.request.user.has_perm("core.change_group")
+            or Group.objects.manageable_by(self.request.user).exists()
+        ):
             tab_list.append(
                 {
                     "url": reverse("core:user_groups", kwargs={"user_id": user.id}),
@@ -342,9 +350,7 @@ class UserView(UserTabsMixin, CanViewMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         kwargs = super().get_context_data(**kwargs)
-        kwargs["gift_form"] = GiftForm(
-            user_id=self.object.id, initial={"user": self.object}
-        )
+        kwargs["gift_form"] = GiftForm(user=self.object)
         return kwargs
 
 
@@ -591,7 +597,7 @@ class UserPreferencesView(UserTabsMixin, UseFragmentsMixin, CanEditMixin, Update
         return kwargs
 
 
-class UserUpdateGroupView(UserTabsMixin, CanEditPropMixin, UpdateView):
+class UserUpdateGroupView(UserPassesTestMixin, UserTabsMixin, UpdateView):
     """Edit a user's groups."""
 
     model = User
@@ -600,6 +606,15 @@ class UserUpdateGroupView(UserTabsMixin, CanEditPropMixin, UpdateView):
     form_class = UserGroupsForm
     context_object_name = "profile"
     current_tab = "groups"
+
+    def test_func(self) -> bool:
+        return self.request.user.is_authenticated and (
+            self.request.user.has_perm("core.change_group")
+            or Group.objects.manageable_by(self.request.user).exists()
+        )
+
+    def get_form_kwargs(self) -> dict[str, Any]:
+        return super().get_form_kwargs() | {"request_user": self.request.user}
 
 
 class UserToolsView(LoginRequiredMixin, UserTabsMixin, TemplateView):
@@ -712,26 +727,20 @@ class UserAccountDetailView(UserAccountBase, YearMixin, MonthMixin):
         return kwargs
 
 
-class GiftCreateView(CreateView):
+class GiftCreateView(PermissionRequiredMixin, CreateView):
     form_class = GiftForm
     template_name = "core/create.jinja"
+    permission_required = "core.add_gift"
 
-    def dispatch(self, request, *args, **kwargs):
-        if not (request.user.is_board_member or request.user.is_root):
-            raise PermissionDenied
-        self.user = get_object_or_404(User, pk=kwargs["user_id"])
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_initial(self):
-        return {"user": self.user}
+    @cached_property
+    def user(self):
+        return get_object_or_404(User, pk=self.kwargs["user_id"])
 
     def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user_id"] = self.user.id
-        return kwargs
+        return super().get_form_kwargs() | {"user": self.user}
 
     def get_success_url(self):
-        return reverse_lazy("core:user_profile", kwargs={"user_id": self.user.id})
+        return reverse("core:user_profile", kwargs={"user_id": self.user.id})
 
 
 class GiftDeleteView(CanEditPropMixin, DeleteView):

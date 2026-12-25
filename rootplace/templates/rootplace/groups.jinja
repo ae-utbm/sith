@@ -1,0 +1,29 @@
+{% extends "core/base.jinja" %}
+
+{% block content %}
+  <h2>{% trans %}Groups permissions management{% endtrans %}</h2>
+  <p>
+    {% trans trimmed %}
+      Only groups having explicit permissions are displayed on this page.
+      If you want to give a permission to a group that have none yet,
+      you must do it through the admin interface.
+    {% endtrans %}
+  </p>
+  <p>
+    {% trans trimmed %}
+      The root group is voluntarily excluded from this page,
+      because it needlessly clutters it
+      (and it shouldn't be given to anyone, anyway)
+    {% endtrans %}
+  </p>
+  <form action="" method="post">
+    {% csrf_token %}
+    {{ form.management_form }}
+    {% for subform in form %}
+      <h3>{{ subform.instance.name }}</h3>
+      {{ subform }}
+      <br>
+    {% endfor %}
+    <input type="submit" class="btn btn-blue">
+  </form>
+{% endblock %}

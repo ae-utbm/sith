@@ -47,7 +47,9 @@ class Command(BaseCommand):
 
         self.stdout.write("Creating users...")
         users = self.create_users(options["nb_users"])
-        self.create_bans(random.sample(users, k=len(users) // 200))  # 0.5% of users
+        self.create_bans(
+            random.sample(users, k=math.ceil(len(users) / 200))
+        )  # 0.5% of users
         subscribers = random.sample(users, k=int(0.8 * len(users)))
         self.stdout.write("Creating subscriptions...")
         self.create_subscriptions(subscribers)
@@ -129,6 +131,7 @@ class Command(BaseCommand):
             settings.SITH_GROUP_BANNED_COUNTER_ID,
             settings.SITH_GROUP_BANNED_SUBSCRIPTION_ID,
             settings.SITH_GROUP_BANNED_ALCOHOL_ID,
+            settings.SITH_GROUP_BANNED_RESPONSIBILITY_ID,
         ]
         UserBan.objects.bulk_create(
             [

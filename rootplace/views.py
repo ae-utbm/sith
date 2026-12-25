@@ -22,20 +22,30 @@
 #
 #
 import logging
+from typing import TYPE_CHECKING
 
-from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.contrib import messages
+from django.contrib.auth.mixins import PermissionRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.timezone import localdate
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DeleteView, ListView
 from django.views.generic.edit import CreateView, FormView
 
 from core.models import OperationLog, SithFile, User, UserBan
-from core.views import CanEditPropMixin
 from counter.models import Customer
 from forum.models import ForumMessageMeta
-from rootplace.forms import BanForm, MergeForm, SelectUserForm
+from rootplace.forms import (
+    BanForm,
+    GroupPermissionsFormSet,
+    MergeForm,
+    SelectUserForm,
+)
+
+if TYPE_CHECKING:
+    from django.http import HttpResponse
 
 
 def __merge_subscriptions(u1: User, u2: User):
@@ -173,7 +183,7 @@ class MergeUsersView(FormView):
         return self.final_user.get_absolute_url()
 
 
-class DeleteAllForumUserMessagesView(FormView):
+class DeleteAllForumUserMessagesView(PermissionRequiredMixin, FormView):
     """Delete all forum messages from an user.
 
     Messages are soft deleted and are still visible from admins
@@ -182,11 +192,7 @@ class DeleteAllForumUserMessagesView(FormView):
 
     template_name = "rootplace/delete_user_messages.jinja"
     form_class = SelectUserForm
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_root:
-            raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
+    permission_required = "forum.delete_forummessage"
 
     def form_valid(self, form):
         self.user = form.cleaned_data["user"]
@@ -197,13 +203,14 @@ class DeleteAllForumUserMessagesView(FormView):
         return reverse("core:user_profile", kwargs={"user_id": self.user.id})
 
 
-class OperationLogListView(ListView, CanEditPropMixin):
+class OperationLogListView(PermissionRequiredMixin, ListView):
     """List all logs."""
 
     model = OperationLog
     template_name = "rootplace/logs.jinja"
     ordering = ["-date"]
     paginate_by = 100
+    permission_required = "core.view_operationlog"
 
 
 class BanView(PermissionRequiredMixin, ListView):
@@ -240,3 +247,23 @@ class BanDeleteView(PermissionRequiredMixin, DeleteView):
     model = UserBan
     template_name = "core/delete_confirm.jinja"
     success_url = reverse_lazy("rootplace:ban_list")
+
+
+class AdminGroupView(UserPassesTestMixin, FormView):
+    form_class = GroupPermissionsFormSet
+    template_name = "rootplace/groups.jinja"
+
+    def test_func(self):
+        return self.request.user.is_superuser
+
+    def form_valid(self, form: GroupPermissionsFormSet) -> HttpResponse:
+        form.save()
+        messages.success(
+            self.request,
+            _("Groups edited : %(groups)s")
+            % {"groups": ", ".join(obj.name for obj, _data in form.changed_objects)},
+        )
+        return super().form_valid(form)
+
+    def get_success_url(self) -> str:
+        return self.request.path

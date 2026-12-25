@@ -47,14 +47,14 @@ export class CounterProductSelect extends AutoCompleteSelectBase {
       "onOptionSelect",
       (evt: MouseEvent | KeyboardEvent, option: HTMLElement) => {
         const [quantity, _] = parseProduct(this.widget.inputValue());
-        const originalValue = option.getAttribute("data-value") ?? option.innerText;
+        const originalValue = option.getAttribute("data-value") ?? option.textContent;
 
         if (quantity === 1 || this.getOperationCodes().includes(originalValue)) {
           return onOptionSelect.call(this.widget, evt, option);
         }
 
         const value = `${quantity}x${originalValue}`;
-        const label = `${quantity}x${option.innerText}`;
+        const label = `${quantity}x${option.textContent}`;
         this.widget.addOption({ value: value, text: label }, true);
         return onOptionSelect.call(
           this.widget,

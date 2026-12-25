@@ -70,6 +70,7 @@ class PopulatedGroups(NamedTuple):
     accounting_admin: Group
     pedagogy_admin: Group
     campus_admin: Group
+    photographers: Group
 
 
 class PopulatedClubs(NamedTuple):
@@ -986,6 +987,16 @@ class Command(BaseCommand):
                 "pk", flat=True
             ),
         )
+        photographers = Group.objects.create(
+            name="Photographes", is_manually_manageable=True
+        )
+        photographers.permissions.add(Permission.objects.get(codename="add_picture").id)
+        groups_manageable_by = [
+            Group.manageable_by.through(from_group=sas_admin, to_group=com_admin),
+            Group.manageable_by.through(from_group=photographers, to_group=com_admin),
+            Group.manageable_by.through(from_group=photographers, to_group=sas_admin),
+        ]
+        Group.manageable_by.through.objects.bulk_create(groups_manageable_by)
 
         self.reset_index("core", "auth")
 
@@ -1000,12 +1011,14 @@ class Command(BaseCommand):
             sas_admin=sas_admin,
             pedagogy_admin=pedagogy_admin,
             campus_admin=campus_admin,
+            photographers=photographers,
         )
 
     def _create_ban_groups(self):
         BanGroup.objects.create(name="Banned from buying alcohol", description="")
         BanGroup.objects.create(name="Banned from counters", description="")
         BanGroup.objects.create(name="Banned to subscribe", description="")
+        BanGroup.objects.create(name="Responsibility ban", description="")
 
     def _create_elections(
         self,

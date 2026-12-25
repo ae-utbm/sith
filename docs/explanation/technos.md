@@ -404,22 +404,44 @@ Python et les fichiers relatifs au frontend.
 
 [Utiliser npm](https://docs.npmjs.com/cli/v6/commands/npm/)
 
-Npm est un gestionnaire de paquets pour Node.js. C'est l'un des gestionnaires les plus répandus sur le marché et est très complet et utilisé.
+Npm est un gestionnaire de paquets pour Node.js.
+C'est l'un des gestionnaires les plus répandus sur le marché et est très complet et utilisé.
 
-Npm possède, tout comme Poetry, la capacité de locker les dépendances au moyen d'un fichier `.lock`. Il a également l'avantage de presque toujours être facilement disponible à l'installation.
+Npm possède, tout comme Poetry, la capacité de locker les dépendances au moyen d'un fichier `.lock`.
+Il a également l'avantage de presque toujours être facilement disponible à l'installation.
 
-Nous l'utilisons ici pour gérer les dépendances JavaScript. Celle-ci sont déclarées dans le fichier `package.json` situé à la racine du projet.
+Nous l'utilisons ici pour gérer les dépendances JavaScript.
+Celle-ci sont déclarées dans le fichier `package.json` situé à la racine du projet.
 
 ### Vite
 
 [Utiliser vite](https://vite.dev)
 
-Vite est un bundler de fichiers static. Il nous sert ici à mettre à disposition les dépendances frontend gérées par npm.
+Vite est un bundler de fichiers static.
+Il nous sert ici à mettre à disposition les dépendances frontend gérées par npm.
 
 Il sert également à intégrer les autres outils JavaScript au workflow du Sith de manière transparente.
 
-Vite a été choisi pour sa versatilité et sa popularité. Il est moderne et très rapide avec un fort soutien de la communauté.
+Vite a été choisi pour sa versatilité et sa popularité.
+Il est moderne et très rapide avec un fort soutien de la communauté.
 
 Il intègre aussi tout le nécessaire pour la rétro-compatibilité et le Typescript.
 
 Le logiciel se configure au moyen du fichier `vite.config.mts` à la racine du projet.
+
+### Zensical
+
+[Utiliser Zensical](https://zensical.org/docs/get-started/)
+
+Zensical est un générateur de site statique conçu pour faciliter
+l'écriture de la documentation d'un projet.
+La page que vous êtes en train de lire en ce moment même
+a été générée avec celui-ci.
+
+Zensical prend en charge la syntaxe Markdown,
+ainsi qu'une foule de plugin, 
+ce qui en fait un outil flexible et facile à prendre en main,
+tout en étant très complet et permettant un grand nombre
+d'options de configuration et d'affichage.
+
+Il se configure avec le fichier `mkdocs.yml`.

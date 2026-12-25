@@ -26,7 +26,6 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
-from core.auth.mixins import CanEditMixin
 from core.models import Group, User
 from core.views import DetailFormView
 from core.views.forms import PermissionGroupsForm
@@ -61,16 +60,19 @@ class EditMembersForm(forms.Form):
 # Views
 
 
-class GroupListView(CanEditMixin, ListView):
+class GroupListView(PermissionRequiredMixin, ListView):
     """Displays the Group list."""
 
     model = Group
     queryset = Group.objects.filter(is_manually_manageable=True)
     ordering = ["name"]
     template_name = "core/group_list.jinja"
+    # This page is basically a list of links towards group edit pages,
+    # so give access only to users who can edit groups
+    permission_required = "core.change_group"
 
 
-class GroupEditView(CanEditMixin, UpdateView):
+class GroupEditView(PermissionRequiredMixin, UpdateView):
     """Edit infos of a Group."""
 
     model = Group
@@ -78,6 +80,7 @@ class GroupEditView(CanEditMixin, UpdateView):
     pk_url_kwarg = "group_id"
     template_name = "core/group_edit.jinja"
     fields = ["name", "description"]
+    permission_required = "core.change_group"
 
 
 class GroupCreateView(PermissionRequiredMixin, CreateView):
@@ -90,7 +93,7 @@ class GroupCreateView(PermissionRequiredMixin, CreateView):
     permission_required = "core.add_group"
 
 
-class GroupTemplateView(CanEditMixin, DetailFormView):
+class GroupTemplateView(PermissionRequiredMixin, DetailFormView):
     """Display all users in a given Group
     Allow adding and removing users from it.
     """
@@ -100,6 +103,7 @@ class GroupTemplateView(CanEditMixin, DetailFormView):
     form_class = EditMembersForm
     pk_url_kwarg = "group_id"
     template_name = "core/group_detail.jinja"
+    permission_required = "core.change_group"
 
     def form_valid(self, form):
         resp = super().form_valid(form)
@@ -127,7 +131,7 @@ class GroupTemplateView(CanEditMixin, DetailFormView):
         return kwargs
 
 
-class GroupDeleteView(CanEditMixin, DeleteView):
+class GroupDeleteView(PermissionRequiredMixin, DeleteView):
     """Delete a Group."""
 
     model = Group
@@ -135,6 +139,7 @@ class GroupDeleteView(CanEditMixin, DeleteView):
     pk_url_kwarg = "group_id"
     template_name = "core/delete_confirm.jinja"
     success_url = reverse_lazy("core:group_list")
+    permission_required = "core.delete_group"
 
 
 class PermissionGroupsUpdateView(

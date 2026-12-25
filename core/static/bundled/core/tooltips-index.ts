@@ -68,9 +68,9 @@ function createTooltip(element: HTMLElement) {
 }
 
 function updateTooltip(element: HTMLElement, tooltip: HTMLElement, status: Status) {
-  // Update tooltip status and set it's attributes and content
+  // Update tooltip status and set its attributes and content
   tooltip.setAttribute("tooltip-status", status);
-  tooltip.innerText = element.getAttribute("tooltip") as string;
+  tooltip.textContent = element.getAttribute("tooltip") as string;
 
   for (const attributes of [
     { src: "tooltip-class", dst: "class", default: ["tooltip"] },

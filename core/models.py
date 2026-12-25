@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Final, Self
 from uuid import uuid4
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.auth.models import AbstractUser, GroupManager, UserManager
 from django.contrib.auth.models import AnonymousUser as AuthAnonymousUser
 from django.contrib.auth.models import Group as AuthGroup
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -65,6 +65,19 @@ if TYPE_CHECKING:
     from club.models import Club
 
 
+class GroupQuerySet(models.QuerySet):
+    def manageable_by(self, user: User):
+        """Filter groups that are editable by this user in the sith UI."""
+        if user.has_perm("core.change_group"):
+            return self.filter(is_manually_manageable=True)
+        return self.filter(
+            is_manually_manageable=True, manageable_by__in=user.groups.all()
+        )
+
+
+class CustomGroupManager(GroupManager.from_queryset(GroupQuerySet)): ...
+
+
 class Group(AuthGroup):
     """Wrapper around django.auth.Group"""
 
@@ -74,6 +87,15 @@ class Group(AuthGroup):
         help_text=_("If False, this shouldn't be shown on group management pages"),
     )
     description = models.TextField(_("description"))
+    manageable_by = models.ManyToManyField(
+        "Group",
+        verbose_name=_("manageable by"),
+        help_text=_("Groups that are able to grant and remove this group."),
+        related_name="managed_groups",
+        blank=True,
+    )
+
+    objects = CustomGroupManager()
 
     def get_absolute_url(self) -> str:
         return reverse("core:group_list")
@@ -302,6 +324,7 @@ class User(AbstractUser):
         abstract = False
         permissions = [
             ("view_hidden_user", "Can view hidden users"),
+            ("merge_user", "Can merge users"),
         ]
 
     def __str__(self):
@@ -775,6 +798,8 @@ class UserBan(models.Model):
             settings.SITH_GROUP_BANNED_SUBSCRIPTION_ID,
         ]:
             self.user.counters.clear()
+        if self.ban_group_id == settings.SITH_GROUP_BANNED_RESPONSIBILITY_ID:
+            self.user.memberships.ongoing().board().update(end_date=localdate())
         return super().save(*args, **kwargs)
 
 
@@ -1550,7 +1575,4 @@ class OperationLog(models.Model):
     )
 
     def __str__(self):
-        return "%s - %s - %s" % (self.operation_type, self.label, self.operator)
-
-    def is_owned_by(self, user):
-        return user.is_root
+        return f"{self.operation_type} - {self.label} - {self.operator}"

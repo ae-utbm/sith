@@ -68,11 +68,7 @@ window.loadGalaxy = (config) => {
   const Graph = ForceGraph3D();
   Graph(grpahDiv);
   Graph.jsonUrl(config.dataUrl)
-    .width(
-      grpahDiv.parentElement.clientWidth > 1200
-        ? 1200
-        : grpahDiv.parentElement.clientWidth,
-    ) // Not perfect at all. JS-fu master from the future, please fix this :-)
+    .width(Math.min(grpahDiv.parentElement.clientWidth, 1200)) // Not perfect at all. JS-fu master from the future, please fix this :-)
     .height(1000)
     .enableNodeDrag(false) // allow easier navigation
     .onNodeClick((node) => {

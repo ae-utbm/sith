@@ -36,7 +36,7 @@ class GroupAdmin(admin.ModelAdmin):
     list_display = ("name", "description", "is_manually_manageable")
     list_filter = ("is_manually_manageable",)
     search_fields = ("name",)
-    autocomplete_fields = ("permissions",)
+    autocomplete_fields = ("permissions", "manageable_by")
 
 
 @admin.register(BanGroup)

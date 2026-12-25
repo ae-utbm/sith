@@ -366,7 +366,7 @@ class UserGroupsForm(forms.ModelForm):
     required_css_class = "required"
 
     groups = forms.ModelMultipleChoiceField(
-        queryset=Group.objects.filter(is_manually_manageable=True),
+        queryset=Group.objects.none(),
         widget=CheckboxSelectMultiple,
         label=_("Groups"),
         required=False,
@@ -376,6 +376,12 @@ class UserGroupsForm(forms.ModelForm):
         model = User
         fields = ["groups"]
 
+    def __init__(self, *args, request_user: User, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["groups"].queryset = (
+            Group.objects.manageable_by(request_user).distinct().all()
+        )
+
     def save(self, *args, **kwargs) -> User:
         # make the super method manage error without persisting in db
         super().save(commit=False)
@@ -384,7 +390,7 @@ class UserGroupsForm(forms.ModelForm):
         self.instance.groups.set(
             [
                 *self.cleaned_data["groups"],
-                *self.instance.groups.filter(is_manually_manageable=False),
+                *self.instance.groups.difference(self.fields["groups"].queryset),
             ]
         )
         return self.instance
@@ -514,18 +520,13 @@ class PageRevisionForm(forms.ModelForm):
 class GiftForm(forms.ModelForm):
     class Meta:
         model = Gift
-        fields = ["label", "user"]
+        fields = ["label"]
 
     label = forms.ChoiceField(choices=settings.SITH_GIFT_LIST)
 
-    def __init__(self, *args, **kwargs):
-        user_id = kwargs.pop("user_id", None)
+    def __init__(self, *args, user: User, **kwargs):
         super().__init__(*args, **kwargs)
-        if user_id:
-            self.fields["user"].queryset = self.fields["user"].queryset.filter(
-                id=user_id
-            )
-            self.fields["user"].widget = forms.HiddenInput()
+        self.instance.user = user
 
 
 class PermissionGroupsForm(forms.ModelForm):

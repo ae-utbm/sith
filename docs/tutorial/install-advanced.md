@@ -86,7 +86,7 @@ uv sync --group prod
 ## Désactiver Honcho
 
 Honcho est utilisé en développement pour simplifier la gestion
-des services externes (redis, vite et autres futures).
+des services externes (redis, vite et autres).
 
 En mode production, il est nécessaire de le désactiver puisque normalement
 tous ces services sont déjà configurés.
@@ -108,9 +108,10 @@ PROCFILE_SERVICE=
 
 ## Configurer Redis/Valkey en service externe
 
-Redis est installé comme dépendance mais n'es pas lancé par défaut.
+Redis est installé comme dépendance mais n'est pas lancé par défaut.
 
-Si vous avez installé Valkey parce que Redis n'es pas disponible, remplacez juste `redis` par `valkey`.
+Si vous avez installé Valkey parce que Redis n'es pas disponible,
+remplacez juste `redis` par `valkey`.
 
 En mode développement, le sith se charge de le démarrer mais
 pas en production !
