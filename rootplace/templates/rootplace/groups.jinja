@@ -22,8 +22,8 @@
     {% for subform in form %}
       <h3>{{ subform.instance.name }}</h3>
       {{ subform }}
+      <br>
     {% endfor %}
-    <br>
     <input type="submit" class="btn btn-blue">
   </form>
 {% endblock %}

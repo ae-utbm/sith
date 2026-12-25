@@ -16,6 +16,7 @@ from core.models import Group, User, UserBan
 from core.views.forms import FutureDateTimeField, SelectDateTime
 from core.views.widgets.ajax_select import (
     AutoCompleteSelectMultiple,
+    AutoCompleteSelectMultipleGroup,
     AutoCompleteSelectUser,
 )
 
@@ -95,11 +96,16 @@ class GroupPermissionsForm(forms.ModelForm):
 
     class Meta:
         model = Group
-        fields = ["permissions"]
-        widgets = {"permissions": AutoCompleteSelectMultiple}
+        fields = ["permissions", "manageable_by"]
+        widgets = {
+            "permissions": AutoCompleteSelectMultiple,
+            "manageable_by": AutoCompleteSelectMultipleGroup,
+        }
 
     def __init__(self, *args, instance: Group | None = None, **kwargs):
         super().__init__(*args, instance=instance, **kwargs)
+        if hasattr(instance, "club") or hasattr(instance, "club_board"):
+            self.fields.pop("manageable_by")
         if not instance:
             return
         self.fields["permissions"].choices = [
