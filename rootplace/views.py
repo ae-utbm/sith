@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin, UserPassesTestMixin
-from django.core.exceptions import PermissionDenied
+from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.timezone import localdate
@@ -164,14 +164,11 @@ def delete_all_forum_user_messages(
         ForumMessageMeta(message=message, user=moderator, action="DELETE").save()
 
 
-class MergeUsersView(FormView):
+class MergeUsersView(PermissionRequiredMixin, SuccessMessageMixin, FormView):
     template_name = "rootplace/merge.jinja"
     form_class = MergeForm
-
-    def dispatch(self, request, *arg, **kwargs):
-        if request.user.is_root:
-            return super().dispatch(request, *arg, **kwargs)
-        raise PermissionDenied
+    permission_required = "core.merge_user"
+    success_message = _("Users merged.")
 
     def form_valid(self, form):
         self.final_user = merge_users(
