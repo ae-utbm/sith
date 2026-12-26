@@ -85,7 +85,7 @@ tests = [
 docs = [
     "zensical>=0.1.6,<1",
     "mkdocstrings-python>=2.0.11,<3.0.0",
-    "mkdocs-include-markdown-plugin>=7.3.0,<8.0.0",
+    "mkdocs-include-markdown-plugin>=7.3.2,<8.0.0",
 ]
 
 [tool.uv]
