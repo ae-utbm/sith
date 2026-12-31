@@ -8,7 +8,6 @@
   padding: 0;
 }
 
-
 /*--------------------------------GENERAL------------------------------*/
 
 body {
@@ -34,7 +33,7 @@ body {
 }
 
 [aria-busy]:after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -42,7 +41,7 @@ body {
   height: var(--loading-size);
   margin-top: calc(var(--loading-size) / 2 * -1);
   margin-left: calc(var(--loading-size) / 2 * -1);
-  border: var(--loading-stroke) solid rgba(0, 0, 0, .15);
+  border: var(--loading-stroke) solid rgba(0, 0, 0, 0.15);
   border-radius: 50%;
   border-top-color: rgba(0, 0, 0, 0.5);
   animation: rotate calc(var(--loading-duration)) linear infinite;
@@ -120,7 +119,7 @@ body {
 
 hr {
   display: block;
-  margin: .5em auto;
+  margin: 0.5em auto;
   color: gray;
 }
 
@@ -181,7 +180,6 @@ hr {
 .delete-action {
   color: red;
 }
-
 
 #page {
   width: 90%;
@@ -274,12 +272,11 @@ hr {
         margin-right: 4px;
       }
     }
-
   }
 
   /**
-  * A spacer below an element. Somewhat cleaner than putting <br/> everywhere.
-  */
+   * A spacer below an element. Somewhat cleaner than putting <br/> everywhere.
+   */
   .margin-bottom {
     margin-bottom: 1.5rem;
   }
@@ -407,16 +404,20 @@ hr {
       }
     }
 
+    &.row-centered {
+      justify-content: center;
+    }
+
     // Make an element of the row take as much space as needed
     .grow {
       flex: 1;
     }
   }
-
 }
 
 /* Fontawesome icons */
-.fa-brands, .fa-link {
+.fa-brands,
+.fa-link {
   color: black;
 }
 
@@ -428,13 +429,15 @@ hr {
   color: $discordblurple;
 }
 
-.fa-square-instagram::before, .fa-instagram::before {
+.fa-square-instagram::before,
+.fa-instagram::before {
   background: $instagradient;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.fa-bluesky, .fa-square-bluesky {
+.fa-bluesky,
+.fa-square-bluesky {
   color: #0f73ff;
 }
 
@@ -514,8 +517,9 @@ table {
   border-spacing: 0;
   border-radius: 5px;
   overflow: hidden;
-  box-shadow: rgba(60, 64, 67, 0.3) 0 1px 3px 0,
-              rgba(60, 64, 67, 0.15) 0 4px 8px 3px;
+  box-shadow:
+  rgba(60, 64, 67, 0.3) 0 1px 3px 0,
+  rgba(60, 64, 67, 0.15) 0 4px 8px 3px;
 }
 
 @media screen and (max-width: 500px) {
