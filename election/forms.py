@@ -255,9 +255,14 @@ class ApplyElectionResultForm(forms.Form):
         # than to select everyone.
         self.fields["candidates"].initial = qs.values_list("id", flat=True)
 
-    def save(self):
+    def save(self) -> list[Membership]:
+        """Create memberships of the winners, end memberships of their predecessors.
+
+        Returns:
+            The created memberships.
+        """
         if self.errors:
-            return
+            return []
         candidates: list[Candidature] = list(self.cleaned_data["candidates"])
         with transaction.atomic():
             Membership.objects.filter(
