@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:42+0100\n"
+"POT-Creation-Date: 2026-12-26 11:56+0100\n"
 "PO-Revision-Date: 2016-07-18\n"
 "Last-Translator: Maréchal <thomas.girod@utbm.fr\n"
 "Language-Team: AE info <ae.info@utbm.fr>\n"
@@ -5358,7 +5358,8 @@ msgstr "Rôles de club liés"
 msgid ""
 "When a user get one of those roles in a club, this group will be given to him"
 msgstr ""
-"Quand un utilisateur reçoit un de ces rôles dans un club, ce groupe lui sera automatiquement attribué."
+"Quand un utilisateur reçoit un de ces rôles dans un club, ce groupe lui sera "
+"automatiquement attribué."
 
 #: rootplace/templates/rootplace/delete_user_messages.jinja
 msgid "Delete all forum messages from an user"
@@ -5387,9 +5388,9 @@ msgid ""
 "want to give a permission to a group that have none yet, you must do it "
 "through the admin interface."
 msgstr ""
-"Seuls les groupes ayant des permissions explicites sont affichés sur cette page. "
-"Si vous voulez ajouter une permission à un groupe qui n'en a pas encore, "
-"vous devez le faire depuis l'interface admin."
+"Seuls les groupes ayant des permissions explicites sont affichés sur cette "
+"page. Si vous voulez ajouter une permission à un groupe qui n'en a pas "
+"encore, vous devez le faire depuis l'interface admin."
 
 #: rootplace/templates/rootplace/groups.jinja
 msgid ""
@@ -5770,6 +5771,10 @@ msgid "Alternating cursus"
 msgstr "Cursus alternant"
 
 #: sith/settings.py
+msgid "Master cursus"
+msgstr "Cursus master"
+
+#: sith/settings.py
 msgid "Honorary member"
 msgstr "Membre honoraire"
 
@@ -5782,8 +5787,8 @@ msgid "Amicale/DOCEO member"
 msgstr "Membre de l'Amicale/DOCEO"
 
 #: sith/settings.py
-msgid "UT network member (excluding UTC)"
-msgstr "Cotisant du réseau UT (hors UTC)"
+msgid "UT network member"
+msgstr "Cotisant du réseau UT"
 
 #: sith/settings.py
 msgid "CROUS member"
