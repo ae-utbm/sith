@@ -12,11 +12,13 @@ from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils.functional import cached_property
+from django.utils.safestring import SafeString
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, DeleteView, FormView, UpdateView
 
 from core.auth.mixins import CanEditMixin, CanViewMixin
+from core.views import FragmentMixin
 from election.forms import (
     ApplyElectionResultForm,
     CandidateForm,
@@ -97,6 +99,13 @@ class ElectionDetailView(CanViewMixin, DetailView):
             ),
             "election_lists": list(self.object.election_lists.all()),
             "election_roles": list(self.object.roles.order_by("order")),
+            "apply_result_fragment": (
+                ApplyResultFragment.as_fragment()(
+                    self.request, election_id=self.kwargs["election_id"]
+                )
+                if self.object.is_vote_finished and user.can_edit(self.object)
+                else SafeString("")
+            ),
         }
 
 
@@ -389,7 +398,9 @@ class ElectionListDeleteView(CanEditMixin, DeleteView):
         return reverse("election:detail", kwargs={"election_id": self.election.id})
 
 
-class ApplyResultFragment(LoginRequiredMixin, UserPassesTestMixin, FormView):
+class ApplyResultFragment(
+    LoginRequiredMixin, UserPassesTestMixin, FragmentMixin, FormView
+):
     template_name = "election/fragments/apply_result.jinja"
     form_class = ApplyElectionResultForm
 

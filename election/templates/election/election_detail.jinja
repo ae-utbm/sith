@@ -38,16 +38,7 @@
       {% trans %}at{% endtrans %}
       <time>{{ election.end_date|localtime|time(DATETIME_FORMAT) }}</time>
     </p>
-    {%- if election.is_vote_finished and user.can_edit(election) %}
-      <details class="accordion" name="apply-result">
-        <summary>{% trans %}Apply election result{% endtrans %}</summary>
-        <div
-          class="accordion-content aria-busy-grow"
-          hx-get="{{ url("election:apply_result", election_id=election.id) }}"
-          hx-trigger="toggle from:closest details once"
-        ></div>
-      </details>
-    {% endif %}
+    {{ apply_result_fragment }}
     {%- if user_has_voted %}
       <p class="election__elector-infos">
         {%- if election.is_vote_active %}
@@ -260,26 +251,26 @@
     </form>
   </section>
   {% if not user.is_anonymous %}
-    <section class="buttons">
+    <section class="row gap row-centered {% if show_vote_buttons %}margin-bottom{% endif %}">
       {%- if (election.can_candidate(user) and election.is_candidature_active) or (user.can_edit(election) and election.is_vote_editable) %}
-        <a class="button" href="{{ url('election:candidate', election_id=object.id) }}">{% trans %}Candidate{% endtrans %}</a>
+        <a class="btn btn-blue" href="{{ url('election:candidate', election_id=object.id) }}">{% trans %}Candidate{% endtrans %}</a>
       {%- endif %}
       {%- if election.is_vote_editable %}
-        <a class="button" href="{{ url('election:create_list', election_id=object.id) }}">{% trans %}Add a new list{% endtrans %}</a>
+        <a class="btn btn-blue" href="{{ url('election:create_list', election_id=object.id) }}">{% trans %}Add a new list{% endtrans %}</a>
       {%- endif %}
       {%- if user.can_edit(election) %}
         {% if election.is_vote_editable %}
-          <a  class="button" href="{{ url('election:create_role', election_id=object.id) }}">{% trans %}Add a new role{% endtrans %}</a>
+          <a  class="btn btn-grey" href="{{ url('election:create_role', election_id=object.id) }}">{% trans %}Add a new role{% endtrans %}</a>
         {% endif %}
-        <a  class="button" href="{{ url('election:update', election_id=object.id) }}">{% trans %}Edit{% endtrans %}</a>
+        <a  class="btn btn-grey" href="{{ url('election:update', election_id=object.id) }}">{% trans %}Edit{% endtrans %}</a>
       {%- endif %}
       {%- if user.is_root %}
-        <a  class="button" href="{{ url('election:delete', election_id=object.id) }}">{% trans %}Delete{% endtrans %}</a>
+        <a  class="btn btn-red" href="{{ url('election:delete', election_id=object.id) }}">{% trans %}Delete{% endtrans %}</a>
       {%- endif %}
     </section>
     {%- if show_vote_buttons %}
-      <section class="buttons">
-        <button class="button button_send" form="vote-form">{% trans %}Submit the vote !{% endtrans %}</button>
+      <section class="row row-centered">
+        <button class="btn btn-blue" form="vote-form">{% trans %}Submit the vote !{% endtrans %}</button>
       </section>
     {%- endif %}
   {% endif %}
